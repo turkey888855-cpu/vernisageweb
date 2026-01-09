@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ-панель | Мастерская "Древо"</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .admin-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .admin-header {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .admin-header h1 {
+            font-size: 1.8rem;
+        }
+        
+        .admin-controls {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+        
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #219653;
+        }
+        
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        
+        .btn-warning {
+            background: #f39c12;
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background: #d68910;
+        }
+        
+        .admin-tabs {
+            display: flex;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .tab {
+            padding: 15px 30px;
+            cursor: pointer;
+            border-right: 1px solid #eee;
+            background: #f8f9fa;
+            transition: all 0.3s;
+        }
+        
+        .tab:hover {
+            background: #e9ecef;
+        }
+        
+        .tab.active {
+            background: #3498db;
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            color: #2c3e50;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+        
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .image-preview {
+            margin-top: 15px;
+            max-width: 300px;
+            border-radius: 5px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        
+        .image-preview img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        
+        .upload-area {
+            border: 2px dashed #3498db;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .upload-area:hover {
+            background: #f8f9fa;
+        }
+        
+        .upload-area i {
+            font-size: 3rem;
+            color: #3498db;
+            margin-bottom: 15px;
+        }
+        
+        .upload-area p {
+            color: #666;
+            margin-bottom: 10px;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .data-table th,
+        .data-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .data-table th {
+            background: #2c3e50;
+            color: white;
+            font-weight: 600;
+        }
+        
+        .data-table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .action-btn {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        
+        .edit-btn {
+            background: #3498db;
+            color: white;
+        }
+        
+        .delete-btn {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .status-message {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+        
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+        
+        .json-viewer {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px;
+            border-radius: 5px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 20px;
+        }
+        
+        .login-container {
+            max-width: 400px;
+            margin: 100px auto;
+            padding: 40px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .login-container h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #2c3e50;
+        }
+        
+        .password-input {
+            position: relative;
+        }
+        
+        .password-input input {
+            padding-right: 40px;
+        }
+        
+        .toggle-password {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #666;
+            cursor: pointer;
+        }
+        
+        @media (max-width: 768px) {
+            .admin-header {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+            
+            .admin-tabs {
+                flex-wrap: wrap;
+            }
+            
+            .tab {
+                flex: 1;
+                text-align: center;
+                padding: 15px;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Контейнер для сообщений -->
+    <div id="statusMessage" class="status-message"></div>
+    
+    <!-- Админ-панель (показывается после авторизации) -->
+    <div class="admin-container" id="adminPanel" style="display: none;">
+        <div class="admin-header">
+            <h1><i class="fas fa-cogs"></i> Админ-панель сайта "Мастерская Древо"</h1>
+            <div class="admin-controls">
+                <button class="btn btn-primary" onclick="saveAllData()">
+                    <i class="fas fa-save"></i> Сохранить всё
+                </button>
+                <button class="btn btn-success" onclick="exportData()">
+                    <i class="fas fa-download"></i> Экспорт данных
+                </button>
+                <button class="btn btn-warning" onclick="loadBackup()">
+                    <i class="fas fa-upload"></i> Загрузить бэкап
+                </button>
+                <button class="btn btn-danger" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Выйти
+                </button>
+            </div>
+        </div>
+        
+        <!-- Навигационные вкладки -->
+        <div class="admin-tabs">
+            <div class="tab active" data-tab="main">Основные настройки</div>
+            <div class="tab" data-tab="products">Товары и цены</div>
+            <div class="tab" data-tab="gallery">Галерея</div>
+            <div class="tab" data-tab="contacts">Контакты</div>
+            <div class="tab" data-tab="social">Соцсети</div>
+            <div class="tab" data-tab="json">JSON данные</div>
+        </div>
+        
+        <!-- Вкладка: Основные настройки -->
+        <div class="tab-content active" id="main-tab">
+            <h2 class="section-title"><i class="fas fa-sliders-h"></i> Основные настройки сайта</h2>
+            
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Название компании:</label>
+                    <input type="text" id="companyName" placeholder="Например: Мастерская 'Древо'">
+                </div>
+                
+                <div class="form-group">
+                    <label>Заголовок сайта:</label>
+                    <input type="text" id="siteTitle" placeholder="Заголовок в шапке сайта">
+                </div>
+                
+                <div class="form-group">
+                    <label>Описание компании (для главной страницы):</label>
+                    <textarea id="companyDescription" placeholder="Краткое описание вашей компании"></textarea>
+                </div>
+            </div>
+            
+            <button class="btn btn-success" onclick="saveSettings()">
+                <i class="fas fa-save"></i> Сохранить настройки
+            </button>
+        </div>
+        
+        <!-- Вкладка: Товары и цены -->
+        <div class="tab-content" id="products-tab">
+            <h2 class="section-title"><i class="fas fa-box-open"></i> Управление товарами и ценами</h2>
+            
+            <div class="form-grid" id="productsContainer">
+                <!-- Товары будут добавляться динамически -->
+            </div>
+            
+            <div class="form-group">
+                <button class="btn btn-primary" onclick="addProduct()">
+                    <i class="fas fa-plus"></i> Добавить товар
+                </button>
+            </div>
+            
+            <button class="btn btn-success" onclick="saveProducts()">
+                <i class="fas fa-save"></i> Сохранить товары
+            </button>
+        </div>
+        
+        <!-- Вкладка: Галерея -->
+        <div class="tab-content" id="gallery-tab">
+            <h2 class="section-title"><i class="fas fa-images"></i> Управление галереей</h2>
+            
+            <div class="upload-area" onclick="document.getElementById('imageUpload').click()">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <p>Нажмите для загрузки изображений</p>
+                <small>Поддерживаются JPG, PNG, GIF (макс. 5MB)</small>
+            </div>
+            <input type="file" id="imageUpload" accept="image/*" multiple style="display: none;" onchange="handleImageUpload(event)">
+            
+            <div class="form-grid" id="galleryContainer">
+                <!-- Изображения галереи будут добавляться динамически -->
+            </div>
+            
+            <button class="btn btn-success" onclick="saveGallery()">
+                <i class="fas fa-save"></i> Сохранить галерею
+            </button>
+        </div>
+        
+        <!-- Вкладка: Контакты -->
+        <div class="tab-content" id="contacts-tab">
+            <h2 class="section-title"><i class="fas fa-address-book"></i> Контактная информация</h2>
+            
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Адрес:</label>
+                    <textarea id="companyAddress" placeholder="Полный адрес компании"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>Телефон:</label>
+                    <input type="tel" id="companyPhone" placeholder="+7 (XXX) XXX-XX-XX">
+                </div>
+                
+                <div class="form-group">
+                    <label>Email:</label>
+                    <input type="email" id="companyEmail" placeholder="info@ваша-компания.ru">
+                </div>
+                
+                <div class="form-group">
+                    <label>График работы:</label>
+                    <input type="text" id="workHours" placeholder="Пн-Пт: 9:00-18:00, Сб: 10:00-16:00">
+                </div>
+            </div>
+            
+            <button class="btn btn-success" onclick="saveContacts()">
+                <i class="fas fa-save"></i> Сохранить контакты
+            </button>
+        </div>
+        
+        <!-- Вкладка: Соцсети -->
+        <div class="tab-content" id="social-tab">
+            <h2 class="section-title"><i class="fas fa-share-alt"></i> Социальные сети</h2>
+            
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>VK (ВКонтакте):</label>
+                    <input type="url" id="socialVk" placeholder="https://vk.com/ваша_группа">
+                </div>
+                
+                <div class="form-group">
+                    <label>Instagram:</label>
+                    <input type="url" id="socialInstagram" placeholder="https://instagram.com/ваш_аккаунт">
+                </div>
+                
+                <div class="form-group">
+                    <label>Facebook:</label>
+                    <input type="url" id="socialFacebook" placeholder="https://facebook.com/ваша_страница">
+                </div>
+                
+                <div class="form-group">
+                    <label>YouTube:</label>
+                    <input type="url" id="socialYoutube" placeholder="https://youtube.com/ваш_канал">
+                </div>
+                
+                <div class="form-group">
+                    <label>Telegram:</label>
+                    <input type="url" id="socialTelegram" placeholder="https://t.me/ваш_канал">
+                </div>
+                
+                <div class="form-group">
+                    <label>WhatsApp:</label>
+                    <input type="text" id="socialWhatsapp" placeholder="+79991234567">
+                </div>
+            </div>
+            
+            <button class="btn btn-success" onclick="saveSocial()">
+                <i class="fas fa-save"></i> Сохранить соцсети
+            </button>
+        </div>
+        
+        <!-- Вкладка: JSON данные -->
+        <div class="tab-content" id="json-tab">
+            <h2 class="section-title"><i class="fas fa-code"></i> Просмотр и редактирование JSON данных</h2>
+            
+            <div class="admin-controls" style="margin-bottom: 20px;">
+                <button class="btn btn-primary" onclick="showJson('settings')">Настройки</button>
+                <button class="btn btn-primary" onclick="showJson('products')">Товары</button>
+                <button class="btn btn-primary" onclick="showJson('gallery')">Галерея</button>
+                <button class="btn btn-primary" onclick="showJson('contacts')">Контакты</button>
+                <button class="btn btn-primary" onclick="showJson('social')">Соцсети</button>
+            </div>
+            
+            <div class="form-group">
+                <label>Редактировать JSON:</label>
+                <textarea id="jsonEditor" style="height: 300px; font-family: monospace;"></textarea>
+            </div>
+            
+            <button class="btn btn-success" onclick="saveJson()">
+                <i class="fas fa-save"></i> Сохранить изменения
+            </button>
+            
+            <div id="jsonViewer" class="json-viewer">
+                <!-- Здесь будет отображаться JSON -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- Форма входа (показывается сначала) -->
+    <div class="login-container" id="loginForm">
+        <h2><i class="fas fa-lock"></i> Вход в админ-панель</h2>
+        
+        <div class="form-group">
+            <label>Пароль:</label>
+            <div class="password-input">
+                <input type="password" id="adminPassword" placeholder="Введите пароль">
+                <button type="button" class="toggle-password" onclick="togglePassword()">
+                    <i class="fas fa-eye"></i>
+                </button>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <button class="btn btn-primary" onclick="login()" style="width: 100%;">
+                <i class="fas fa-sign-in-alt"></i> Войти
+            </button>
+        </div>
+        
+        <div class="form-group" style="text-align: center; margin-top: 20px;">
+            <p style="color: #666; font-size: 0.9rem;">
+                <strong>Пароль по умолчанию:</strong> admin123<br>
+                Смените его после первого входа!
+            </p>
+        </div>
+    </div>
+    
+    <!-- Скрытый input для загрузки бэкапа -->
+    <input type="file" id="backupUpload" accept=".json" style="display: none;" onchange="handleBackupUpload(event)">
+    
+    <script>
+        // Данные по умолчанию
+        let appData = {
+            settings: {
+                companyName: "Мастерская 'Древо'",
+                siteTitle: "Деревянные изделия и мебель | Мастерская 'Древо'",
+                companyDescription: "Изделия из дерева ручной работы. Мебель, элементы интерьера и эксклюзивные изделия из натурального дерева по индивидуальным проектам. Качество, проверенное временем."
+            },
+            products: [
+                {
+                    id: 1,
+                    name: "Обеденный стол",
+                    material: "Дуб, Ясень",
+                    time: "2-3 недели",
+                    price: "25 000 руб.",
+                    description: "Стол из массива дуба"
+                },
+                {
+                    id: 2,
+                    name: "Стул деревянный",
+                    material: "Бук, Сосна",
+                    time: "1-2 недели",
+                    price: "4 500 руб.",
+                    description: "Прочный деревянный стул"
+                }
+            ],
+            gallery: [
+                {
+                    id: 1,
+                    title: "Деревянная мебель для гостиной",
+                    description: "Комплекты из натурального дуба и ясеня",
+                    imageUrl: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80"
+                },
+                {
+                    id: 2,
+                    title: "Кухонные изделия",
+                    description: "Разделочные доски, подставки, столовые приборы",
+                    imageUrl: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80"
+                }
+            ],
+            contacts: {
+                address: "г. Москва, ул. Деревообрабатывающая, д. 15",
+                phone: "+7 (495) 123-45-67",
+                email: "info@derevo-master.ru",
+                workHours: "Пн-Пт: 9:00 - 18:00, Сб: 10:00 - 16:00"
+            },
+            social: {
+                vk: "https://vk.com/derevo_master",
+                instagram: "https://instagram.com/derevo_master",
+                facebook: "",
+                youtube: "",
+                telegram: "",
+                whatsapp: "+79991234567"
+            }
+        };
+        
+        // Пароль (по умолчанию)
+        let adminPassword = localStorage.getItem('adminPassword') || 'admin123';
+        
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            // Загружаем сохраненные данные из localStorage
+            loadFromLocalStorage();
+            
+            // Настройка вкладок
+            setupTabs();
+            
+            // Загружаем данные в формы
+            loadDataToForms();
+            
+            // Скрываем админ-панель, показываем форму входа
+            document.getElementById('adminPanel').style.display = 'none';
+            document.getElementById('loginForm').style.display = 'block';
+        });
+        
+        // Настройка переключения вкладок
+        function setupTabs() {
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabId = tab.getAttribute('data-tab');
+                    
+                    // Убираем активный класс у всех вкладок и контента
+                    document.querySelectorAll('.tab, .tab-content').forEach(el => {
+                        el.classList.remove('active');
+                    });
+                    
+                    // Добавляем активный класс выбранной вкладке и контенту
+                    tab.classList.add('active');
+                    document.getElementById(tabId + '-tab').classList.add('active');
+                });
+            });
+        }
+        
+        // Функция входа
+        function login() {
+            const passwordInput = document.getElementById('adminPassword').value;
+            
+            if (passwordInput === adminPassword) {
+                document.getElementById('loginForm').style.display = 'none';
+                document.getElementById('adminPanel').style.display = 'block';
+                showMessage('Добро пожаловать в админ-панель!', 'success');
+            } else {
+                showMessage('Неверный пароль!', 'error');
+            }
+        }
+        
+        // Функция выхода
+        function logout() {
+            document.getElementById('adminPanel').style.display = 'none';
+            document.getElementById('loginForm').style.display = 'block';
+            document.getElementById('adminPassword').value = '';
+        }
+        
+        // Показать/скрыть пароль
+        function togglePassword() {
+            const passwordInput = document.getElementById('adminPassword');
+            const toggleIcon = document.querySelector('.toggle-password i');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.classList.remove('fa-eye');
+                toggleIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.classList.remove('fa-eye-slash');
+                toggleIcon.classList.add('fa-eye');
+            }
+        }
+        
+        // Загрузка данных из localStorage
+        function loadFromLocalStorage() {
+            const savedData = localStorage.getItem('siteData');
+            if (savedData) {
+                try {
+                    appData = JSON.parse(savedData);
+                } catch (e) {
+                    console.error('Ошибка загрузки данных:', e);
+                }
+            }
+        }
+        
+        // Сохранение данных в localStorage
+        function saveToLocalStorage() {
+            localStorage.setItem('siteData', JSON.stringify(appData, null, 2));
+        }
+        
+        // Загрузка данных в формы
+        function loadDataToForms() {
+            // Настройки
+            document.getElementById('companyName').value = appData.settings.companyName || '';
+            document.getElementById('siteTitle').value = appData.settings.siteTitle || '';
+            document.getElementById('companyDescription').value = appData.settings.companyDescription || '';
+            
+            // Товары
+            renderProducts();
+            
+            // Галерея
+            renderGallery();
+            
+            // Контакты
+            document.getElementById('companyAddress').value = appData.contacts.address || '';
+            document.getElementById('companyPhone').value = appData.contacts.phone || '';
+            document.getElementById('companyEmail').value = appData.contacts.email || '';
+            document.getElementById('workHours').value = appData.contacts.workHours || '';
+            
+            // Соцсети
+            document.getElementById('socialVk').value = appData.social.vk || '';
+            document.getElementById('socialInstagram').value = appData.social.instagram || '';
+            document.getElementById('socialFacebook').value = appData.social.facebook || '';
+            document.getElementById('socialYoutube').value = appData.social.youtube || '';
+            document.getElementById('socialTelegram').value = appData.social.telegram || '';
+            document.getElementById('socialWhatsapp').value = appData.social.whatsapp || '';
+        }
+        
+        // Рендер товаров
+        function renderProducts() {
+            const container = document.getElementById('productsContainer');
+            container.innerHTML = '';
+            
+            appData.products.forEach((product, index) => {
+                const productHtml = `
+                    <div class="form-group" data-product-id="${product.id}">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                            <label>Товар #${index + 1}</label>
+                            <button class="btn btn-danger" onclick="removeProduct(${product.id})" style="padding: 5px 10px;">
+                                <i class="fas fa-trash"></i> Удалить
+                            </button>
+                        </div>
+                        
+                        <input type="text" class="product-name" placeholder="Название товара" 
+                               value="${product.name || ''}" onchange="updateProductField(${product.id}, 'name', this.value)">
+                        
+                        <input type="text" class="product-material" placeholder="Материал" 
+                               value="${product.material || ''}" onchange="updateProductField(${product.id}, 'material', this.value)" style="margin-top: 10px;">
+                        
+                        <input type="text" class="product-time" placeholder="Срок изготовления" 
+                               value="${product.time || ''}" onchange="updateProductField(${product.id}, 'time', this.value)" style="margin-top: 10px;">
+                        
+                        <input type="text" class="product-price" placeholder="Цена" 
+                               value="${product.price || ''}" onchange="updateProductField(${product.id}, 'price', this.value)" style="margin-top: 10px;">
+                        
+                        <textarea class="product-description" placeholder="Описание товара" 
+                                  onchange="updateProductField(${product.id}, 'description', this.value)" style="margin-top: 10px;">${product.description || ''}</textarea>
+                    </div>
+                `;
+                
+                container.innerHTML += productHtml;
+            });
+        }
+        
+        // Рендер галереи
+        function renderGallery() {
+            const container = document.getElementById('galleryContainer');
+            container.innerHTML = '';
+            
+            appData.gallery.forEach((item, index) => {
+                const galleryHtml = `
+                    <div class="form-group" data-gallery-id="${item.id}">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                            <label>Изображение #${index + 1}</label>
+                            <button class="btn btn-danger" onclick="removeGalleryItem(${item.id})" style="padding: 5px 10px;">
+                                <i class="fas fa-trash"></i> Удалить
+                            </button>
+                        </div>
+                        
+                        <input type="text" class="gallery-title" placeholder="Заголовок" 
+                               value="${item.title || ''}" onchange="updateGalleryField(${item.id}, 'title', this.value)">
+                        
+                        <textarea class="gallery-description" placeholder="Описание" 
+                                  onchange="updateGalleryField(${item.id}, 'description', this.value)" style="margin-top: 10px;">${item.description || ''}</textarea>
+                        
+                        <input type="text" class="gallery-image-url" placeholder="URL изображения" 
+                               value="${item.imageUrl || ''}" onchange="updateGalleryField(${item.id}, 'imageUrl', this.value)" style="margin-top: 10px;">
+                        
+                        ${item.imageUrl ? `
+                            <div class="image-preview">
+                                <img src="${item.imageUrl}" alt="Предпросмотр">
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+                
+                container.innerHTML += galleryHtml;
+            });
+        }
+        
+        // Обновление поля товара
+        function updateProductField(id, field, value) {
+            const product = appData.products.find(p => p.id === id);
+            if (product) {
+                product[field] = value;
+            }
+        }
+        
+        // Обновление поля галереи
+        function updateGalleryField(id, field, value) {
+            const item = appData.gallery.find(g => g.id === id);
+            if (item) {
+                item[field] = value;
+            }
+        }
+        
+        // Добавить товар
+        function addProduct() {
+            const newId = appData.products.length > 0 ? Math.max(...appData.products.map(p => p.id)) + 1 : 1;
+            appData.products.push({
+                id: newId,
+                name: "Новый товар",
+                material: "",
+                time: "",
+                price: "",
+                description: ""
+            });
+            
+            renderProducts();
+            showMessage('Товар добавлен', 'success');
+        }
+        
+        // Удалить товар
+        function removeProduct(id) {
+            appData.products = appData.products.filter(p => p.id !== id);
+            renderProducts();
+            showMessage('Товар удален', 'success');
+        }
+        
+        // Удалить элемент галереи
+        function removeGalleryItem(id) {
+            appData.gallery = appData.gallery.filter(g => g.id !== id);
+            renderGallery();
+            showMessage('Изображение удалено', 'success');
+        }
+        
+        // Обработка загрузки изображений
+        function handleImageUpload(event) {
+            const files = event.target.files;
+            
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                
+                // Проверка размера файла (макс. 5MB)
+                if (file.size > 5 * 1024 * 1024) {
+                    showMessage(`Файл ${file.name} слишком большой (макс. 5MB)`, 'error');
+                    continue;
+                }
+                
+                // Создаем URL для предпросмотра
+                const imageUrl = URL.createObjectURL(file);
+                
+                // Добавляем в галерею
+                const newId = appData.gallery.length > 0 ? Math.max(...appData.gallery.map(g => g.id)) + 1 : 1;
+                appData.gallery.push({
+                    id: newId,
+                    title: file.name.replace(/\.[^/.]+$/, ""), // Убираем расширение
+                    description: "",
+                    imageUrl: imageUrl
+                });
+            }
+            
+            renderGallery();
+            showMessage('Изображения загружены', 'success');
+            
+            // Сбрасываем input
+            event.target.value = '';
+        }
+        
+        // Сохранение настроек
+        function saveSettings() {
+            appData.settings.companyName = document.getElementById('companyName').value;
+            appData.settings.siteTitle = document.getElementById('siteTitle').value;
+            appData.settings.companyDescription = document.getElementById('companyDescription').value;
+            
+            saveToLocalStorage();
+            showMessage('Настройки сохранены', 'success');
+        }
+        
+        // Сохранение товаров
+        function saveProducts() {
+            saveToLocalStorage();
+            showMessage('Товары сохранены', 'success');
+        }
+        
+        // Сохранение галереи
+        function saveGallery() {
+            saveToLocalStorage();
+            showMessage('Галерея сохранена', 'success');
+        }
+        
+        // Сохранение контактов
+        function saveContacts() {
+            appData.contacts.address = document.getElementById('companyAddress').value;
+            appData.contacts.phone = document.getElementById('companyPhone').value;
+            appData.contacts.email = document.getElementById('companyEmail').value;
+            appData.contacts.workHours = document.getElementById('workHours').value;
+            
+            saveToLocalStorage();
+            showMessage('Контакты сохранены', 'success');
+        }
+        
+        // Сохранение соцсетей
+        function saveSocial() {
+            appData.social.vk = document.getElementById('socialVk').value;
+            appData.social.instagram = document.getElementById('socialInstagram').value;
+            appData.social.facebook = document.getElementById('socialFacebook').value;
+            appData.social.youtube = document.getElementById('socialYoutube').value;
+            appData.social.telegram = document.getElementById('socialTelegram').value;
+            appData.social.whatsapp = document.getElementById('socialWhatsapp').value;
+            
+            saveToLocalStorage();
+            showMessage('Соцсети сохранены', 'success');
+        }
+        
+        // Сохранение всех данных
+        function saveAllData() {
+            // Собираем все данные из форм
+            saveSettings();
+            saveContacts();
+            saveSocial();
+            
+            saveToLocalStorage();
+            showMessage('Все данные сохранены', 'success');
+        }
+        
+        // Экспорт данных
+        function exportData() {
+            const dataStr = JSON.stringify(appData, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'site-backup-' + new Date().toISOString().split('T')[0] + '.json';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showMessage('Данные экспортированы', 'success');
+        }
+        
+        // Загрузка бэкапа
+        function loadBackup() {
+            document.getElementById('backupUpload').click();
+        }
+        
+        // Обработка загрузки бэкапа
+        function handleBackupUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const backupData = JSON.parse(e.target.result);
+                    
+                    // Запрашиваем подтверждение
+                    if (confirm('Вы уверены? Это перезапишет все текущие данные!')) {
+                        appData = backupData;
+                        saveToLocalStorage();
+                        loadDataToForms();
+                        showMessage('Бэкап загружен', 'success');
+                    }
+                } catch (err) {
+                    showMessage('Ошибка загрузки бэкапа: неверный формат файла', 'error');
+                }
+            };
+            reader.readAsText(file);
+            
+            // Сбрасываем input
+            event.target.value = '';
+        }
+        
+        // Показать JSON
+        function showJson(type) {
+            const jsonViewer = document.getElementById('jsonViewer');
+            const jsonEditor = document.getElementById('jsonEditor');
+            
+            let jsonData;
+            switch(type) {
+                case 'settings':
+                    jsonData = appData.settings;
+                    break;
+                case 'products':
+                    jsonData = appData.products;
+                    break;
+                case 'gallery':
+                    jsonData = appData.gallery;
+                    break;
+                case 'contacts':
+                    jsonData = appData.contacts;
+                    break;
+                case 'social':
+                    jsonData = appData.social;
+                    break;
+                default:
+                    jsonData = appData;
+            }
+            
+            const jsonString = JSON.stringify(jsonData, null, 2);
+            jsonViewer.textContent = jsonString;
+            jsonEditor.value = jsonString;
+            
+            // Переключаем на вкладку JSON
+            document.querySelectorAll('.tab, .tab-content').forEach(el => {
+                el.classList.remove('active');
+            });
+            document.querySelector('.tab[data-tab="json"]').classList.add('active');
+            document.getElementById('json-tab').classList.add('active');
+        }
+        
+        // Сохранить JSON
+        function saveJson() {
+            try {
+                const jsonData = JSON.parse(document.getElementById('jsonEditor').value);
+                
+                // Определяем, какой тип данных редактируем
+                const jsonViewerContent = document.getElementById('jsonViewer').textContent;
+                const originalData = JSON.parse(jsonViewerContent);
+                
+                // Обновляем соответствующий раздел данных
+                if (JSON.stringify(originalData) === JSON.stringify(appData.settings)) {
+                    appData.settings = jsonData;
+                } else if (JSON.stringify(originalData) === JSON.stringify(appData.products)) {
+                    appData.products = jsonData;
+                } else if (JSON.stringify(originalData) === JSON.stringify(appData.gallery)) {
+                    appData.gallery = jsonData;
+                } else if (JSON.stringify(originalData) === JSON.stringify(appData.contacts)) {
+                    appData.contacts = jsonData;
+                } else if (JSON.stringify(originalData) === JSON.stringify(appData.social)) {
+                    appData.social = jsonData;
+                } else {
+                    appData = jsonData;
+                }
+                
+                saveToLocalStorage();
+                loadDataToForms();
+                showJson('json'); // Обновляем отображение
+                showMessage('JSON данные сохранены', 'success');
+            } catch (err) {
+                showMessage('Ошибка: неверный формат JSON', 'error');
+            }
+        }
+        
+        // Показать сообщение
+        function showMessage(message, type) {
+            const messageEl = document.getElementById('statusMessage');
+            messageEl.textContent = message;
+            messageEl.className = `status-message status-${type}`;
+            
+            // Автоматически скрыть через 3 секунды
+            setTimeout(() => {
+                messageEl.style.display = 'none';
+            }, 3000);
+        }
+        
+        // Изменить пароль (добавьте кнопку в интерфейсе)
+        function changePassword() {
+            const newPassword = prompt('Введите новый пароль:');
+            if (newPassword && newPassword.length >= 6) {
+                adminPassword = newPassword;
+                localStorage.setItem('adminPassword', newPassword);
+                showMessage('Пароль изменен', 'success');
+            } else if (newPassword) {
+                showMessage('Пароль должен быть не менее 6 символов', 'error');
+            }
+        }
+    </script>
+</body>
+</html>
